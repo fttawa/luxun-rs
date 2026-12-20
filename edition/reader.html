@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="二十卷本《鲁迅全集》的中文 Rust 改写。收录源码、实际运行结果和扫描页索引。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>鲁迅全集.rs · 离线读本</title>
+  <style>
+<!-- STYLE -->
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="defs">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M5 3.5h14v17L12 16l-7 4.5z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m13 5-7 7 7 7M6 12h15"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m11 5 7 7-7 7M18 12H3"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7L9 15m8-1v6H4V7h6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="1"/><path d="M15 5V3H4v13h1"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-1 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+  </svg>
+  <div class="frame">
+    <header class="mast">
+      <button class="icon mobile" id="menu" aria-label="打开目录" aria-expanded="false" aria-controls="shelf"><svg><use href="#i-menu"/></svg></button>
+      <a href="#1.27" id="brand" title="翻到《狂人日记》">
+        <svg class="seal" viewBox="0 0 40 40" aria-hidden="true">
+          <path fill="currentColor" d="M1 2 39 1 38 38 2 39Z"/>
+          <path fill="var(--paper)" d="m6 8 13 3v20L6 27zm28 0-13 3v20l13-4z"/>
+          <path stroke="currentColor" stroke-width="1.7" d="m10 12 .3 13m3-12 .4 13m2.8-12 .4 13M25 14l-.2 12m3.2-13-.2 12m3.4-13-.3 12"/>
+        </svg>
+        <span>鲁迅全集<em>.rs</em></span>
+      </a>
+      <div class="mast-caption">二十卷本 <span>/</span> 中文 Rust 改写</div>
+      <div class="mast-actions">
+        <button id="focus" aria-pressed="false" title="切换纯文字与源码并读">只读文字</button>
+        <span class="divider"></span>
+        <button id="size" title="切换正文字号" aria-label="切换正文字号">字<sup>+</sup></button>
+        <button id="theme" class="icon" aria-pressed="false" aria-label="切换夜读" title="切换夜读"><svg><use href="#i-moon"/></svg></button>
+        <button id="help" title="使用说明与版本说明">说明</button>
+      </div>
+    </header>
+    <div class="workspace">
+      <div id="veil" hidden></div>
+      <aside id="shelf" aria-label="全书目录" tabindex="-1">
+        <div class="drawer-title mobile">翻书<button class="icon" id="dismiss" aria-label="关闭目录"><svg><use href="#i-close"/></svg></button></div>
+        <div class="finder">
+          <svg class="icon-svg" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="query" type="text" inputmode="search" autocomplete="off" placeholder="篇名、编号、正文或 rust:" aria-label="搜索全书">
+          <kbd id="hint">/</kbd>
+          <button class="icon" id="clear" aria-label="清除检索" hidden><svg><use href="#i-close"/></svg></button>
+        </div>
+        <nav class="tabs" aria-label="浏览方式">
+          <button data-tab="contents" aria-pressed="true">目录</button>
+          <button data-tab="routes" aria-pressed="false">选读</button>
+          <button data-tab="saved" aria-pressed="false">书签</button>
+        </nav>
+        <div class="scopes" id="scopes">
+          <select id="volume" aria-label="选择卷"></select>
+          <select id="book" aria-label="选择书"></select>
+        </div>
+        <div id="route-picker" hidden>
+          <select id="route" aria-label="选择路线"></select>
+          <p id="route-note"></p>
+        </div>
+        <div class="count">
+          <span id="amount" role="status"></span>
+          <label><input type="checkbox" id="only"> 可换一笔</label>
+        </div>
+        <nav id="listing" aria-label="篇目"></nav>
+        <div class="shelf-end">
+          <button id="locate">定位本篇</button>
+          <button id="shuffle" title="从当前列表随机翻一篇"><svg class="icon-svg"><use href="#i-shuffle"/></svg>随翻一篇</button>
+        </div>
+      </aside>
+      <main id="desk">
+        <div class="sheet" id="sheet" tabindex="0" aria-label="阅读区">
+          <article>
+            <div class="head">
+              <div class="headline">
+                <div class="crumb"><span id="ident"></span><span id="source"></span></div>
+                <h1 id="title" tabindex="-1">鲁迅全集.rs</h1>
+              </div>
+              <div class="woodcut" aria-hidden="true">
+<!-- PRINT -->
+              </div>
+            </div>
+            <div class="panes">
+              <section class="reading" aria-label="文学改写">
+                <div class="toolbar">
+                  <h2>文学改写</h2>
+                  <button id="mark" aria-label="添加书签" aria-pressed="false" title="添加书签"><svg class="icon-svg"><use href="#i-bookmark"/></svg><span>存书签</span></button>
+                </div>
+                <div id="prose" aria-live="polite"></div>
+                <div id="options" hidden>
+                  <div class="label">换一笔</div>
+                  <div class="choices" role="group" aria-label="换一笔">
+                    <button id="original" aria-pressed="true"></button>
+                    <button id="alternate" aria-pressed="false"></button>
+                  </div>
+                </div>
+                <div class="annotation" id="annotation" hidden>
+                  <h3>札记</h3><p id="note"></p>
+                </div>
+                <div class="origin">
+                  <a id="scan" target="_blank" rel="noreferrer noopener" title="联网查看维基共享资源的整卷扫描 PDF"><span></span><svg class="icon-svg"><use href="#i-link"/></svg></a>
+                  <span>1948 年扫描本 · 需联网</span>
+                </div>
+              </section>
+              <section class="rust" aria-label="可独立编译的 Rust 源码">
+                <div class="toolbar">
+                  <h2>Rust 源码</h2>
+                  <button id="copy"><svg class="icon-svg"><use href="#i-copy"/></svg>复制</button>
+                  <button id="save"><svg class="icon-svg"><use href="#i-save"/></svg>保存 .rs</button>
+                </div>
+                <pre id="program" tabindex="0"><code id="code"></code></pre>
+                <p class="cmd"><span>本地编译</span> <code id="command"></code></p>
+              </section>
+            </div>
+            <noscript>请在支持 JavaScript 的浏览器中打开此文件，或下载仓库里的单文件 Rust 版。</noscript>
+          </article>
+        </div>
+        <footer>
+          <div class="meter"><span id="progress"></span></div>
+          <button id="previous"><svg class="icon-svg"><use href="#i-back"/></svg><span>上一篇</span></button>
+          <span id="position"></span>
+          <button id="next"><span>下一篇</span><svg class="icon-svg"><use href="#i-next"/></svg></button>
+        </footer>
+      </main>
+    </div>
+  </div>
+  <dialog id="about" aria-labelledby="about-title">
+    <div class="toolbar"><h2 id="about-title">关于这本书</h2><button class="icon" id="close" aria-label="关闭说明"><svg><use href="#i-close"/></svg></button></div>
+    <p>依 1938 年初编二十卷本的卷次，以 1948 年印本的扫描文件定位。小说、杂文、书信、辑校、译作和附录都在目录中。1,527 是本项目划分的改写单元数，长篇与组文有合并。</p>
+    <p><strong>这里读到的是中文 Rust 函数生成的文学改写。</strong>细节、对白和算例包含虚构。理论、题记和辑佚条目有些只是借题小实验。引用原文请查扫描本，页码按 PDF 文件从第一页起算。</p>
+    <p>102 个单元能「换一笔」。两个版本均由 Rust 实际运行后写入读本，浏览器只切换结果和源码。复制或保存的程序自带 <code>main()</code>，可用 Rust 2024 编译。</p>
+    <p>按 <kbd>/</kbd> 搜索全书，输入 <code>1.27</code>、<code>闰土</code> 或 <code>rust:take()</code>。篇名兼容部分繁体字。按 <kbd>←</kbd> <kbd>→</kbd> 翻篇，选读、检索、书签和勾选「可换一笔」后按当前列表翻页，点「定位本篇」回到卷内。</p>
+    <p>本文件除扫描链接外可离线使用。书签、字号和夜读偏好仅尝试保存在当前浏览器。部分浏览器打开本地文件时无法保留这些设置。</p>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script type="application/json" id="data">
+<!-- DATA -->
+  </script>
+  <script>
+<!-- SCRIPT -->
+  </script>
+</body>
+</html>

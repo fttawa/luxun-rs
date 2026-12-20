@@ -1,0 +1,6 @@
+/target/
+/local/
+*.exe
+*.pdb
+*.pdf
+*.log

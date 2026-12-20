@@ -1,0 +1,13 @@
+[package]
+name = "luxun-rs"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "用可以独立运行的中文 Rust 函数重读二十卷本《鲁迅全集》"
+repository = "https://github.com/fttawa/luxun-rs"
+
+[[bin]]
+name = "luxun"
+path = "src/main.rs"
+
+[dependencies]
